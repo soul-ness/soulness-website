@@ -8,6 +8,11 @@ import Cta from '../components/Cta';
 import Experiences from '../components/Experiences';
 import Deck from '../components/Deck';
 import { absoluteUrl, buildLanguageAlternates, ogLocale } from '../../lib/seo';
+import { client } from '../../sanity/lib/client';
+import { experiencesQuery } from '../../sanity/lib/queries';
+import type { Experience } from '../../sanity/lib/types';
+
+export const revalidate = 60;
 
 export async function generateMetadata({
   params,
@@ -40,13 +45,15 @@ export async function generateMetadata({
   };
 }
 
-export default function Home() {
+export default async function Home() {
+  const experiences = await client.fetch<Experience[]>(experiencesQuery);
+
   return (
     <main>
       <Hero />
       <Services />
       <About />
-      <Experiences />
+      <Experiences experiences={experiences} />
       <Deck />
       <Cta />
       <Reviews />

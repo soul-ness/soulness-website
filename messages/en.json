@@ -52,11 +52,7 @@
     "prevLabel": "Previous experience",
     "nextLabel": "Next experience",
     "goToSlide": "Go to slide {number}",
-    "cacao": {
-      "title": "Cacao Journaling and Sound Healing",
-      "subtitle": "Sunday 20 September from 10:30am - 12pm inversion $44",
-      "label": "Book now"
-    }
+    "bookNowLabel": "Book now"
   },
   "Deck": {
     "heading": "A 33-card deck to help you come back to yourself",

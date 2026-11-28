@@ -6,23 +6,22 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { Buttons } from './ui/Buttons';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { urlFor } from '../../sanity/lib/image';
+import type { Experience } from '../../sanity/lib/types';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const EXPERIENCES = [
-  {
-    id: 'cacao',
-    image: '/images/experiences/cacao.jpeg',
-    link: 'https://www.soul-ness.com/',
-  },
-];
-
-export default function Experiences() {
+export default function Experiences({
+  experiences,
+}: {
+  experiences: Experience[];
+}) {
   const rootRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const t = useTranslations('Experiences');
+  const locale = useLocale();
 
   useGSAP(
     () => {
@@ -75,7 +74,7 @@ export default function Experiences() {
         timeline.to(arrows, { opacity: 1, duration: 0.5 }, '-=0.3');
       }
     },
-    { scope: rootRef },
+    { scope: rootRef, dependencies: [experiences] },
   );
 
   const scrollToIndex = (index: number) => {
@@ -86,13 +85,17 @@ export default function Experiences() {
 
   const handlePrev = () => scrollToIndex(Math.max(activeIndex - 1, 0));
   const handleNext = () =>
-    scrollToIndex(Math.min(activeIndex + 1, EXPERIENCES.length - 1));
+    scrollToIndex(Math.min(activeIndex + 1, experiences.length - 1));
 
   const handleScroll = () => {
     const track = trackRef.current;
     if (!track) return;
     setActiveIndex(Math.round(track.scrollLeft / track.clientWidth));
   };
+
+  if (experiences.length === 0) {
+    return null;
+  }
 
   return (
     <section
@@ -124,43 +127,55 @@ export default function Experiences() {
             onScroll={handleScroll}
             className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth scrollbar-none [&::-webkit-scrollbar]:hidden"
           >
-            {EXPERIENCES.map((experience, index) => (
-              <div
-                key={experience.id}
-                data-experience="card"
-                className="relative aspect-3/4 w-full shrink-0 snap-start overflow-hidden"
-              >
-                <Image
-                  src={experience.image}
-                  alt={t(`${experience.id}.label`)}
-                  fill
-                  sizes="(min-width: 768px) 50vw, 100vw"
-                  className="object-cover"
-                  preload={index === 0}
-                />
-                <div className="absolute inset-0 bg-linear-to-b from-cherry/87 via-transparent to-cherry/80" />
-                <div className="absolute top-6 left-0 right-0 text-center">
-                  <p className="font-title text-white  text-[22px] uppercase px-6 ">
-                    {t(`${experience.id}.title`)}
-                  </p>
-                  <p className="font-body text-white font-semibold text-[12px] tracking-[0.15em] uppercase mt-1 px-10">
-                    {t(`${experience.id}.subtitle`)}
-                  </p>
+            {experiences.map((experience, index) => {
+              const title =
+                locale === 'es' ? experience.titleEs : experience.titleEn;
+              const subtitle =
+                locale === 'es'
+                  ? experience.subtitleEs
+                  : experience.subtitleEn;
+
+              return (
+                <div
+                  key={experience._id}
+                  data-experience="card"
+                  className="relative aspect-3/4 w-full shrink-0 snap-start overflow-hidden"
+                >
+                  <Image
+                    src={urlFor(experience.image)
+                      .width(1000)
+                      .height(1333)
+                      .url()}
+                    alt={title}
+                    fill
+                    sizes="(min-width: 768px) 50vw, 100vw"
+                    className="object-cover"
+                    preload={index === 0}
+                  />
+                  <div className="absolute inset-0 bg-linear-to-b from-cherry/87 via-transparent to-cherry/80" />
+                  <div className="absolute top-6 left-0 right-0 text-center">
+                    <p className="font-title text-white  text-[22px] uppercase px-6 ">
+                      {title}
+                    </p>
+                    <p className="font-body text-white font-semibold text-[12px] tracking-[0.15em] uppercase mt-1 px-10">
+                      {subtitle}
+                    </p>
+                  </div>
+                  <div className="absolute bottom-6 left-0 right-0 flex justify-center">
+                    <Buttons
+                      variant="transparent"
+                      href={experience.link}
+                      rel="noreferrer"
+                      target="_blank"
+                    >
+                      {t('bookNowLabel')}
+                    </Buttons>
+                  </div>
                 </div>
-                <div className="absolute bottom-6 left-0 right-0 flex justify-center">
-                  <Buttons
-                    variant="transparent"
-                    href={experience.link}
-                    rel="noreferrer"
-                    target="_blank"
-                  >
-                    {t(`${experience.id}.label`)}
-                  </Buttons>
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
-          {EXPERIENCES.length > 1 && (
+          {experiences.length > 1 && (
             <>
               <button
                 type="button"
@@ -207,9 +222,9 @@ export default function Experiences() {
             </>
           )}
           <div className="mt-4 flex justify-center gap-2 md:hidden">
-            {EXPERIENCES.map((experience, index) => (
+            {experiences.map((experience, index) => (
               <button
-                key={experience.id}
+                key={experience._id}
                 type="button"
                 onClick={() => scrollToIndex(index)}
                 aria-label={t('goToSlide', { number: index + 1 })}
