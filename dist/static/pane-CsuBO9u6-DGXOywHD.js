@@ -1,1 +1,0 @@
-export{f as default}from"./sanity-D6z2nJlC.js";
